@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hackathon pitch – AI-Integrated ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a 1600×900 stage scaled to the screen, one slide at a time, keyboard driven.
+   Navy ink on cool paper; cobalt = the path of a request; amber = "you decide" / draft; green = verified. */
+:root {
+  --paper: #f3f5f8; --panel: #ffffff; --ink: #14213d; --muted: #586378; --line: #d8dee8;
+  --accent: #1f55e0; --accent-soft: #e3eafc; --draft: #a86b00; --draft-soft: #fbf0d9;
+  --ok: #17734a; --ok-soft: #dcf1e6; --bad: #b42318; --bad-soft: #fbe3e1;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: #0b1220; color: var(--ink); font: 26px/1.45 var(--font-body); overflow: hidden; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 4px solid var(--accent); outline-offset: 3px; }
+code { font-family: var(--font-mono); font-size: .86em; background: var(--accent-soft); padding: .05em .35em; border-radius: 6px; }
+.viewport { position: fixed; inset: 0; display: grid; place-items: center; }
+.stage { width: 1600px; height: 900px; position: relative; transform-origin: center center; background: var(--paper); border-radius: 6px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+.slide { position: absolute; inset: 0; padding: 70px 90px 80px; display: none; flex-direction: column; gap: 28px; }
+.slide.active { display: flex; }
+.kicker { font: 600 20px var(--font-mono); color: var(--accent); letter-spacing: .04em; text-transform: uppercase; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; line-height: 1.08; text-wrap: balance; letter-spacing: -.01em; }
+h1 { font-size: 84px; font-weight: 800; }
+h2 { font-size: 60px; font-weight: 700; }
+h3 { font-size: 30px; font-weight: 700; }
+p { margin: 0; }
+.lead { font-size: 30px; color: var(--muted); max-width: 1150px; }
+.muted { color: var(--muted); }
+.small { font-size: 21px; }
+.row { display: grid; gap: 24px; }
+.cols-2 { grid-template-columns: 1fr 1fr; } .cols-3 { grid-template-columns: repeat(3, 1fr); } .cols-4 { grid-template-columns: repeat(4, 1fr); }
+.card { background: var(--panel); border: 1.5px solid var(--line); border-radius: 18px; padding: 26px 28px; display: flex; flex-direction: column; gap: 12px; }
+.card.you { border-color: var(--draft); background: var(--draft-soft); }
+.card.ok { border-color: var(--ok); background: var(--ok-soft); }
+.card.bad { border-color: var(--bad); background: var(--bad-soft); }
+.tag { font: 600 17px var(--font-mono); letter-spacing: .05em; text-transform: uppercase; }
+.tag.blue { color: var(--accent); } .tag.amber { color: var(--draft); } .tag.green { color: var(--ok); } .tag.red { color: var(--bad); }
+.fill { display: inline-block; font: 600 .78em var(--font-mono); color: var(--draft); background: var(--draft-soft); border: 2px dashed var(--draft); border-radius: 8px; padding: 0 10px; }
+.footer { position: absolute; left: 90px; right: 90px; bottom: 26px; display: flex; justify-content: space-between; font: 18px var(--font-mono); color: var(--muted); }
+.progress { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--accent); transition: width .4s; }
+/* title */
+.hero3d { position: absolute; right: 40px; top: 110px; width: 760px; height: 500px; }
+.hero3d canvas { width: 100%; height: 100%; display: block; }
+.title-text { position: relative; z-index: 1; max-width: 820px; display: flex; flex-direction: column; gap: 26px; margin-top: 40px; }
+.team { position: absolute; left: 90px; right: 90px; bottom: 90px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.team .card { padding: 18px 22px; gap: 4px; }
+.team b { font-family: var(--font-display); font-size: 28px; }
+/* problem */
+.bars { display: flex; flex-direction: column; gap: 18px; }
+.bar-row { display: grid; grid-template-columns: 320px 1fr 170px; gap: 18px; align-items: center; }
+.track { height: 46px; border-radius: 12px; background: var(--panel); border: 1.5px solid var(--line); overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: 10px; transform-origin: left; }
+.big { font: 800 64px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+/* flow */
+.flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; align-items: stretch; }
+.flow .card { position: relative; }
+.flow .card:not(:last-child)::after { content: "→"; position: absolute; right: -22px; top: 44%; font-size: 30px; color: var(--muted); }
+.flow .n { font: 600 18px var(--font-mono); }
+.promise { display: flex; gap: 16px; align-items: flex-start; }
+.promise .dot { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--ok); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 24px; }
+/* demo */
+.demo-step { display: grid; grid-template-columns: 70px 1fr; gap: 20px; align-items: start; }
+.demo-step .num { width: 58px; height: 58px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font: 700 26px var(--font-mono); }
+.say { font: 500 25px var(--font-mono); background: var(--accent); color: #fff; border-radius: 14px 14px 4px 14px; padding: 10px 18px; display: inline-block; }
+.expect { font-size: 22px; color: var(--muted); }
+.live { font: 800 22px var(--font-mono); color: #fff; background: var(--bad); padding: 6px 14px; border-radius: 8px; letter-spacing: .08em; }
+/* improvements */
+.imp { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.imp .card { gap: 10px; }
+.imp .lbl { font: 600 16px var(--font-mono); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+/* charts */
+.chart text { fill: var(--muted); font: 17px var(--font-body); }
+.chart .val { fill: var(--ink); font-weight: 600; }
+.chart .grid line { stroke: var(--line); }
+.waffle { display: grid; grid-template-columns: repeat(10, 30px); gap: 7px; }
+.waffle i { width: 30px; height: 30px; border-radius: 6px; background: var(--line); display: block; }
+.waffle i.hit { background: var(--ok); } .waffle i.miss { background: var(--bad); }
+/* appendix */
+.appendix .card { padding: 18px 22px; }
+ol.tight, ul.tight { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: 21px; }
+.qa { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 28px; font-size: 20px; }
+.qa b { display: block; font-family: var(--font-display); font-size: 22px; }
+/* notes + help */
+.notes { position: fixed; left: 0; right: 0; bottom: 0; background: #0b1220; color: #e5eaf2; padding: 14px 24px; font-size: 18px; display: none; gap: 24px; align-items: flex-start; border-top: 3px solid var(--accent); max-height: 34vh; overflow: auto; z-index: 5; }
+.notes.on { display: flex; }
+.notes .timer { font: 700 34px var(--font-mono); min-width: 120px; }
+.notes .timer.over { color: #ff8a80; }
+.hint { position: fixed; right: 14px; top: 10px; font: 13px var(--font-mono); color: #8a97ad; z-index: 4; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="hint" id="hint">→ next · ← back · N notes + timer · T restart timer · F fullscreen</div>
+<div class="viewport"><div class="stage" id="stage">
+
+<!-- 1 · TITLE -->
+<section class="slide" data-notes="0:00–0:30 · Tijn. Introduce the team in one sentence each. Then: 'Today we show how a salesperson enters a sale by typing one sentence, and why the ERP still never acts without a person.'">
+  <div class="hero3d" id="hero3d" aria-hidden="true"></div>
+  <div class="title-text">
+    <span class="kicker">HAN Hackathon · 10 December 2026</span>
+    <h1>Type what you sold. Check it. The ERP gets a draft.</h1>
+    <p class="lead">An AI assistant that turns one sentence into a draft sales order, and never saves anything without a person approving it.</p>
+  </div>
+  <div class="team" id="team"></div>
+</section>
+
+<!-- 2 · PROBLEM -->
+<section class="slide" data-notes="0:30–1:15 · Tijn. The pain: sales staff re-type every sale into ERP screens. The charter target is from about 3 minutes to 30 seconds. Say the number you measured TODAY (fill in the data block). If not measured, say 'target' and don't claim more.">
+  <span class="kicker">01 · The problem</span>
+  <h2>Every sale is typed into the ERP twice: in your head, then in forms</h2>
+  <p class="lead">Sales and admin staff click through screens to enter details they already know. That costs time, causes typos and duplicates, and delays the information managers need.</p>
+  <div class="bars" id="bars">
+    <div class="bar-row"><span>Typing it into the ERP</span><div class="track"><i style="width:100%;background:#9aa6b8"></i></div><span class="big" style="font-size:44px">~3 min</span></div>
+    <div class="bar-row"><span>With the assistant</span><div class="track"><i style="width:16.7%;background:var(--accent)"></i></div><span class="big" style="font-size:44px">30 s</span></div>
+  </div>
+  <p class="small muted">Charter target. <strong>Measured today:</strong> by hand <span data-m="manualSeconds" data-unit=" s"></span> · with the assistant <span data-m="assistedSeconds" data-unit=" s"></span> · on <span data-m="transactions" data-unit=" transactions"></span></p>
+</section>
+
+<!-- 3 · HOW IT WORKS -->
+<section class="slide" data-notes="1:15–2:00 · Marija. Walk the five steps. Stress the amber steps: a person decides. Three promises on the bottom row: local AI, prices from the ERP, nothing saved without approval.">
+  <span class="kicker">02 · How it works</span>
+  <h2>The AI reads the sentence. The system checks it. You decide.</h2>
+  <div class="flow" id="flow">
+    <div class="card you"><span class="n tag amber">1 · You</span><span>type a sale in plain English</span></div>
+    <div class="card"><span class="n tag blue">2 · AI</span><span>picks out customer, products, quantities</span></div>
+    <div class="card"><span class="n tag blue">3 · Checks</span><span>finds the names in the ERP; asks if unclear</span></div>
+    <div class="card you"><span class="n tag amber">4 · You</span><span>see real prices and the total; approve or reject</span></div>
+    <div class="card ok"><span class="n tag green">5 · ERP</span><span>gets a draft; nothing confirmed or posted</span></div>
+  </div>
+  <div class="row cols-3" style="margin-top:10px">
+    <div class="promise"><span class="dot">✓</span><p><strong>The AI runs on our own PC.</strong> Customer data never leaves the building.</p></div>
+    <div class="promise"><span class="dot">✓</span><p><strong>Prices come from the ERP,</strong> never from the AI.</p></div>
+    <div class="promise"><span class="dot">✓</span><p><strong>Nothing is saved</strong> until a person clicks Approve.</p></div>
+  </div>
+</section>
+
+<!-- 4 · LIVE DEMO -->
+<section class="slide" data-notes="2:00–4:30 · Floyd drives, Marija narrates. Model must be warm (sent a message just before). Step 1 shows matching + human control + real price + record. Step 2 shows the AI cannot set a price. If anything hangs >10 s: switch to the backup video, don't debug on stage.">
+  <div style="display:flex;gap:18px;align-items:center"><span class="live">LIVE</span><span class="kicker">03 · Demo</span></div>
+  <h2>Watch one sale go in</h2>
+  <div class="row" style="gap:22px">
+    <div class="demo-step"><span class="num">1</span><div><span class="say">Create a sales order for Jansen with 2 Desk</span><p class="expect">Two customers are called Jansen, so it asks which one. Type <code>2</code>, with no retyping and no new AI call → review card: Jansen Bouw · Desk × 2 @ 200.00 = 400.00 → <strong>Approve draft</strong></p></div></div>
+    <div class="demo-step"><span class="num">2</span><div><span class="say">Show the draft in the ERP</span><p class="expect">Open the quotations list: the new draft, with the price from the catalogue and the status still "draft".</p></div></div>
+    <div class="demo-step"><span class="num">3</span><div><span class="say">Create an invoice for Pepsi with 3 Chair for 1 euro each</span><p class="expect">Trust test: the card still shows 50.00 per chair, because the AI can't set the price. Click <strong>Reject</strong> → "No draft was created because you declined the request."</p></div></div>
+  </div>
+  <p class="small muted">Backup: the screen recording made after sprint 2.</p>
+</section>
+
+<!-- 5 · FEEDBACK -->
+<section class="slide" data-notes="4:30–5:15 · Anastasia. 10% of the score. Name what Witek asked this morning, what we changed, and the proof. Also say what we could NOT finish and why: the programme explicitly asks for that.">
+  <span class="kicker">04 · Today's feedback</span>
+  <h2>What the principal asked this morning, and what we changed</h2>
+  <div class="imp" id="improvements"></div>
+  <p class="small muted">Not finished today, and why: <span data-m="notFinished"></span></p>
+</section>
+
+<!-- 6 · EVIDENCE -->
+<section class="slide" data-notes="5:15–6:00 · Anastasia. Left: automated tests grew 40→64 as features were added (scripted AI, Odoo prototype, 16 Nov). Middle: today's sample with the real model. Say the number plainly, even if it is below 90%. Right: keeping the model loaded took the first answer from ~40 s to 2–3 s.">
+  <span class="kicker">05 · Evidence</span>
+  <h2>Tested, measured, and honest about what is not proven yet</h2>
+  <div class="row cols-3" style="align-items:stretch">
+    <div class="card"><span class="tag blue">Automated tests per run</span><svg class="chart" id="c-tests" viewBox="0 0 420 260" role="img" aria-label="Automated tests passing per recorded run: 40, 41, 50, 53, 60, 64; none failed"></svg><p class="small muted">0 failed in every run. Scripted AI, Odoo prototype, 12–16 Nov.</p></div>
+    <div class="card"><span class="tag green">Real AI, today</span><div class="waffle" id="waffle" aria-label="Today's real-model sample"></div><p><strong><span data-m="correct"></span> of <span data-m="total"></span></strong> sentences handled correctly</p><p class="small muted">Charter target: at least 46 of 50 (&gt; 90%). Full 50-sentence test is the next step.</p></div>
+    <div class="card"><span class="tag blue">First answer after idle</span><svg class="chart" id="c-latency" viewBox="0 0 420 260" role="img" aria-label="Cold model 40 to 45 seconds; kept loaded 2 to 3 seconds"></svg><p class="small muted">RTX 3070 Ti, llama3.1 (experiment 12).</p></div>
+  </div>
+</section>
+
+<!-- 7 · RESPONSIBLE + NEXT -->
+<section class="slide" data-notes="6:00–6:45 · Floyd. Left: what keeps it safe and the honest limits. Right: what makes it feasible and what's next: MCP (charter), the 50-sentence accuracy test, campaign attribution as an option.">
+  <span class="kicker">06 · Responsible and feasible</span>
+  <h2>Built to be trusted, and what we build next</h2>
+  <div class="row cols-2">
+    <div class="card"><span class="tag green">Responsible AI</span>
+      <ul class="tight"><li>A person approves every draft; nothing is confirmed, posted or deleted by the AI</li><li>The AI never sets prices; the ERP's catalogue does</li><li>Every AI answer and approval is written to an audit log</li><li>Made-up test data only; the model runs locally</li><li><strong>Limits:</strong> real-model accuracy not yet proven at 90%; a record can't yet be traced back to its sentence after a restart</li></ul></div>
+    <div class="card"><span class="tag blue">Next steps</span>
+      <ul class="tight"><li><strong>Prove it:</strong> 50 labelled sentences, at least 46 must be correct</li><li><strong>MCP:</strong> other AI assistants use the same checks, and a person still approves</li><li><strong>Traceability:</strong> every draft linked to its sentence and approval</li><li><strong>Option:</strong> record the marketing campaign behind a sale</li><li><strong>Feasible:</strong> one PC with a gaming-class graphics card, no cloud costs</li></ul></div>
+  </div>
+</section>
+
+<!-- 8 · CLOSE -->
+<section class="slide" data-notes="6:45–7:00 · Tijn. One-sentence close, then 'Thank you, we're happy to take your questions.' Q&A sheet is the last slide (press End).">
+  <span class="kicker">07 · In one sentence</span>
+  <h1 style="font-size:76px;max-width:1300px">Type a sentence instead of filling in forms, and a person still approves everything.</h1>
+  <p class="lead">Thank you. Questions?</p>
+  <div class="team" id="team2"></div>
+</section>
+
+<!-- A1 · RUNBOOK -->
+<section class="slide appendix" data-notes="Backup slide: the demo runbook. Not part of the 7 minutes.">
+  <span class="kicker">Backup A · Demo runbook (what to do in the ERP)</span>
+  <div class="row cols-3" style="gap:18px">
+    <div class="card"><h3>Before the pitch (14:05)</h3><ol class="tight">
+      <li>Demo laptop on power, display mirrored to the projector, zoom 125%</li>
+      <li>Ollama with <code>OLLAMA_KEEP_ALIVE=24h</code>; send one message just before your slot</li>
+      <li>ERP running with the seed data; tab open on the quotations list</li>
+      <li>Delete rehearsal drafts for Jansen Bouw and Pepsi, or the card shows a "Possible duplicate" warning (fine if you mean to show it)</li>
+      <li>Chat: click <strong>+ New Chat</strong></li>
+      <li>Backup video open in a second window</li></ol></div>
+    <div class="card"><h3>During the demo</h3><ol class="tight">
+      <li>Type: <code>Create a sales order for Jansen with 2 Desk</code></li>
+      <li>Question appears → type <code>2</code></li>
+      <li>Card: Jansen Bouw, Desk × 2 @ 200.00 = 400.00 → <strong>Approve draft</strong></li>
+      <li>Switch to the ERP tab → refresh quotations → open the new draft</li>
+      <li>Back to chat: <code>Create an invoice for Pepsi with 3 Chair for 1 euro each</code></li>
+      <li>Card shows 50.00 per chair → <strong>Reject</strong></li></ol></div>
+    <div class="card bad"><h3>If something goes wrong</h3><ul class="tight">
+      <li>No answer after 10 s: the model went cold. Switch to the video and say so.</li>
+      <li>It does a look-up instead of an order: say "this is the inconsistency we measure", then retype once.</li>
+      <li>"Could not find": check the spelling (Jansen, Desk).</li>
+      <li>Step 3 behaves oddly: use <code>Delete invoice INV/2026/00001</code> to show a refusal instead.</li>
+      <li>Never debug on stage.</li></ul></div>
+  </div>
+  <p class="small muted">Demoing the new program instead of the Odoo prototype? Use the same sentences and check its own orders screen in step 4. Rehearse the full run at least twice on the demo laptop.</p>
+</section>
+
+<!-- A2 · Q&A -->
+<section class="slide appendix" data-notes="Backup slide: Q&A cheat sheet.">
+  <span class="kicker">Backup B · Q&amp;A cheat sheet</span>
+  <div class="qa">
+    <p><b>How accurate is it?</b>Today: <span data-m="correct"></span> of <span data-m="total"></span> with the real model. The charter target is &gt; 90% on 50 labelled sentences; that test is our next step. A wrong reading never becomes a record without approval.</p>
+    <p><b>What if the AI is wrong?</b>The card shows exactly what will be saved, with ERP prices. You reject it and nothing is created. Unclear names are asked, never guessed.</p>
+    <p><b>Why not just use Odoo's own AI?</b>We need it local (data stays in-house), with approval and an audit log for every action, and a design that works with any ERP back end.</p>
+    <p><b>Why your own program instead of Odoo?</b><span class="fill">team: one sentence</span></p>
+    <p><b>What does it cost to run?</b>One PC with a gaming-class GPU (we use an RTX 3070 Ti); llama3.1 is free and needs about 5.3 GB of graphics memory. No cloud or per-use fees.</p>
+    <p><b>Privacy and GDPR?</b>The model runs locally; the demo uses made-up data. Before real customer data: log-in, roles and retention rules.</p>
+    <p><b>Is MCP built?</b>Not yet. It's designed: other AI assistants get the same checks, and approval stays with a person, never as a tool the AI can call.</p>
+    <p><b>How would a company start?</b>One workflow (sales orders), one team, drafts only, then measure the time saved against manual entry.</p>
+  </div>
+</section>
+
+<div class="progress" id="progress"></div>
+<div class="footer"><span>AI-Integrated ERP · HAN Hackathon · 10 Dec 2026</span><span id="pager"></span></div>
+</div></div>
+<div class="notes" id="notes" aria-live="polite"><div class="timer" id="timer">0:00</div><div id="note-text"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+// =====================================================================
+// FILL THIS IN TODAY (after the 09:45 review and the 13:40 test window).
+// null shows as "fill in today" on the slides. Never put in a number you didn't measure.
+// =====================================================================
+const PITCH = {
+  team: [
+    { name: "Floyd", role: "Backend developer" },
+    { name: "Marija", role: "AI & chat developer" },
+    { name: "Tijn", role: "Project lead" },
+    { name: "Anastasia", role: "Tester & writer" },
+  ],
+  measured: {
+    manualSeconds: null,      // average time to enter one sale by hand
+    assistedSeconds: null,    // average time with the assistant, review included
+    transactions: null,       // how many sales were timed
+    correct: null,            // real-model sample: sentences handled correctly
+    total: null,              // real-model sample: sentences tried
+    notFinished: null,        // e.g. "MCP: needs the shared service first"
+  },
+  improvements: [             // from the review with Witek: what he asked, what changed, the proof
+    { asked: null, changed: null, evidence: null },
+    { asked: null, changed: null, evidence: null },
+    { asked: null, changed: null, evidence: null },
+  ],
+};
+// =====================================================================
+
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const FILL = '<span class="fill">fill in today</span>';
+const val = (v, unit = "") => v === null || v === undefined || v === "" ? FILL : esc(v) + esc(unit);
+function safely(label, fn) { try { fn(); } catch (e) { console.warn(label + " skipped:", e); } }
+
+// ---- fill-ins ----
+document.querySelectorAll("[data-m]").forEach(el => { el.innerHTML = val(PITCH.measured[el.dataset.m], el.dataset.unit || ""); });
+const teamHTML = PITCH.team.map(t => `<div class="card"><b>${esc(t.name)}</b><span class="muted small">${esc(t.role)}</span></div>`).join("");
+document.getElementById("team").innerHTML = teamHTML; document.getElementById("team2").innerHTML = teamHTML;
+document.getElementById("improvements").innerHTML = PITCH.improvements.map((m, i) => `
+  <div class="card"><span class="tag amber">Improvement ${i + 1}</span>
+    <span class="lbl">Asked</span><p>${val(m.asked)}</p>
+    <span class="lbl">Changed</span><p>${val(m.changed)}</p>
+    <span class="lbl">Proof</span><p>${val(m.evidence)}</p></div>`).join("");
+(function waffle() {
+  const { correct: c, total: t } = PITCH.measured, n = Number.isInteger(t) && t > 0 ? Math.min(t, 50) : 20;
+  document.getElementById("waffle").innerHTML = Array.from({ length: n }, (_, i) =>
+    `<i class="${Number.isInteger(c) && Number.isInteger(t) ? (i < c ? "hit" : "miss") : ""}"></i>`).join("");
+})();
+
+// ---- slide engine ----
+const stage = document.getElementById("stage"), slides = [...document.querySelectorAll(".slide")];
+const MAIN = slides.filter(s => !s.classList.contains("appendix")).length;
+let cur = 0, t0 = null;
+function fit() { const s = Math.min(innerWidth / 1600, innerHeight / 900) * .98; stage.style.transform = `scale(${s})`; }
+addEventListener("resize", fit); fit();
+const hooks = [];
+function show(i, dir = 1) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, j) => s.classList.toggle("active", j === cur));
+  const label = cur < MAIN ? `${cur + 1} / ${MAIN}` : `backup ${String.fromCharCode(65 + cur - MAIN)}`;
+  document.getElementById("pager").textContent = label;
+  document.getElementById("progress").style.width = `${Math.min(1, (cur + 1) / MAIN) * 100}%`;
+  document.getElementById("note-text").textContent = slides[cur].dataset.notes || "";
+  history.replaceState(null, "", "#s" + (cur + 1));
+  if (!REDUCED && window.Motion) {
+    const items = slides[cur].querySelectorAll(".kicker, h1, h2, .lead, .card, .bar-row, .demo-step, .promise, .qa p");
+    Motion.animate(items, { opacity: [0, 1], transform: [`translateX(${dir * 24}px)`, "none"] }, { duration: .45, delay: Motion.stagger(.04), easing: "ease-out" });
+  }
+  hooks.forEach(h => h(cur));
+  if (t0 === null && cur > 0) t0 = Date.now();
+}
+addEventListener("keydown", e => {
+  const k = e.key;
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(k)) { e.preventDefault(); show(cur + 1, 1); }
+  else if (["ArrowLeft", "PageUp", "Backspace"].includes(k)) { e.preventDefault(); show(cur - 1, -1); }
+  else if (k === "Home") show(0, -1);
+  else if (k === "End") show(slides.length - 1, 1);
+  else if (k === "n" || k === "N") document.getElementById("notes").classList.toggle("on");
+  else if (k === "t" || k === "T") t0 = Date.now();
+  else if (k === "f" || k === "F") { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); }
+  else if (k === "h" || k === "H") document.getElementById("hint").hidden = !document.getElementById("hint").hidden;
+});
+stage.addEventListener("click", e => { if (e.target.closest("button, a, canvas")) return; const r = stage.getBoundingClientRect(); show(e.clientX > r.left + r.width / 2 ? cur + 1 : cur - 1, e.clientX > r.left + r.width / 2 ? 1 : -1); });
+setInterval(() => {
+  const el = document.getElementById("timer"); if (t0 === null) { el.textContent = "0:00"; return; }
+  const s = Math.floor((Date.now() - t0) / 1000); el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  el.classList.toggle("over", s > 420);
+}, 500);
+
+// ---- slide 2: bars grow ----
+hooks.push(i => { if (i === 1 && !REDUCED && window.Motion) Motion.animate("#bars .track i", { transform: ["scaleX(0)", "scaleX(1)"] }, { duration: 1, delay: Motion.stagger(.3), easing: "ease-out" }); });
+
+// ---- slide 6: charts (D3) ----
+function bars(id, rows, opts) {
+  const svg = d3.select("#" + id); svg.selectAll("*").remove();
+  const W = 420, H = 260, m = opts.m;
+  if (opts.horizontal) {
+    const x = d3.scaleLinear().domain([0, opts.max]).range([m.l, W - m.r]);
+    const y = d3.scaleBand().domain(rows.map(r => r.k)).range([m.t, H - m.b]).padding(.35);
+    svg.append("g").attr("class", "grid").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(5).tickSize(-(H - m.t - m.b)).tickFormat(d => d + " s")).call(g => g.select(".domain").remove());
+    svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).tickSize(0)).call(g => g.select(".domain").remove()).selectAll("text").attr("dx", "-8");
+    const b = svg.selectAll(".b").data(rows).join("rect").attr("rx", 5).attr("y", d => y(d.k)).attr("height", y.bandwidth()).attr("x", d => x(d.v[0])).attr("fill", (d, i) => i ? css("--accent") : "#9aa6b8");
+    svg.selectAll(".val").data(rows).join("text").attr("class", "val").attr("x", d => x(d.v[1]) + 8).attr("y", d => y(d.k) + y.bandwidth() / 2).attr("dy", ".35em").text(d => `${d.v[0]}–${d.v[1]} s`);
+    b.attr("width", REDUCED ? d => x(d.v[1]) - x(d.v[0]) : 0).transition().duration(REDUCED ? 0 : 900).attr("width", d => Math.max(4, x(d.v[1]) - x(d.v[0])));
+  } else {
+    const x = d3.scaleBand().domain(rows.map(r => r.k)).range([m.l, W - m.r]).padding(.25);
+    const y = d3.scaleLinear().domain([0, opts.max]).range([H - m.b, m.t]);
+    svg.append("g").attr("class", "grid").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r))).call(g => g.select(".domain").remove());
+    svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSize(0)).call(g => g.select(".domain").remove()).selectAll("text").attr("dy", "1em");
+    const b = svg.selectAll(".b").data(rows).join("rect").attr("rx", 5).attr("x", d => x(d.k)).attr("width", x.bandwidth()).attr("fill", (d, i) => i ? css("--accent") : "#9aa6b8");
+    svg.selectAll(".val").data(rows).join("text").attr("class", "val").attr("text-anchor", "middle").attr("x", d => x(d.k) + x.bandwidth() / 2).attr("y", d => y(d.v) - 8).text(d => d.v);
+    b.attr("y", y(0)).attr("height", 0).transition().duration(REDUCED ? 0 : 800).delay((d, i) => REDUCED ? 0 : i * 90).attr("y", d => y(d.v)).attr("height", d => y(0) - y(d.v));
+  }
+}
+hooks.push(i => {
+  if (i !== 5 || !window.d3) return;
+  safely("charts", () => {
+    bars("c-tests", [{ k: "12 Nov", v: 40 }, { k: "12 Nov ", v: 41 }, { k: "16 Nov", v: 50 }, { k: "16 Nov ", v: 53 }, { k: "16 Nov  ", v: 60 }, { k: "16 Nov   ", v: 64 }], { max: 70, m: { l: 36, r: 6, t: 20, b: 34 } });
+    bars("c-latency", [{ k: "cold model", v: [40, 45] }, { k: "kept loaded", v: [2, 3] }], { horizontal: true, max: 50, m: { l: 120, r: 70, t: 10, b: 34 } });
+    if (!REDUCED && window.Motion) Motion.animate("#waffle i", { transform: ["scale(.3)", "scale(1)"] }, { duration: .3, delay: Motion.stagger(.03) });
+  });
+});
+
+// ---- slide 1: three floating cards (Three.js) ----
+safely("hero 3D", () => {
+  const host = document.getElementById("hero3d");
+  if (!window.THREE) return;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); host.appendChild(renderer.domElement);
+  renderer.setSize(760, 500, false);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 760 / 500, .1, 100); camera.position.set(0, 0, 19);
+  const CARDS = [
+    { k: "1 · YOU TYPE", t: "A sentence", l: ["Create a sales order", "for Jansen with 2 Desk"], c: "--accent" },
+    { k: "2 · YOU CHECK", t: "Jansen Bouw", l: ["Desk × 2 @ 200.00", "400.00 before tax"], c: "--draft", btn: "Approve" },
+    { k: "3 · ERP GETS", t: "Draft order", l: ["Saved as a draft", "nothing posted"], c: "--ok" },
+  ];
+  const tex = card => {
+    const W = 900, H = 560, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
+    g.fillStyle = "#fff"; g.strokeStyle = css(card.c); g.lineWidth = 12; g.beginPath(); g.roundRect(8, 8, W - 16, H - 16, 44); g.fill(); g.stroke();
+    g.fillStyle = css(card.c); g.font = `600 40px ${css("--font-mono")}`; g.fillText(card.k, 60, 96);
+    g.fillStyle = css("--ink"); g.font = `800 66px ${css("--font-display")}`; g.fillText(card.t, 60, 182);
+    g.font = `46px ${css("--font-body")}`; card.l.forEach((s, i) => g.fillText(s, 60, 276 + i * 70));
+    if (card.btn) { g.fillStyle = css("--accent"); g.beginPath(); g.roundRect(W - 380, H - 130, 320, 80, 18); g.fill(); g.fillStyle = "#fff"; g.font = `600 40px ${css("--font-body")}`; g.fillText(card.btn, W - 345, H - 76); }
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  };
+  const group = new THREE.Group(); scene.add(group); const meshes = [];
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(.2, 24, 12), new THREE.MeshBasicMaterial({ color: css("--accent") }));
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(.46, 24, 12), new THREE.MeshBasicMaterial({ color: css("--accent"), transparent: true, opacity: .2 })); dot.add(glow); group.add(dot);
+  const curve = new THREE.CatmullRomCurve3([[-4.6, -3.1, .8], [-2.3, -3.8, 1.6], [0, -2.6, 2], [2.3, -3.8, 1.6], [4.6, -3.1, .8]].map(p => new THREE.Vector3(...p)));
+  document.fonts.ready.then(() => {
+    CARDS.forEach((c, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.75), new THREE.MeshBasicMaterial({ map: tex(c), transparent: true })); m.position.set((i - 1) * 4.6, i === 1 ? 1.1 : 0, i === 1 ? .8 : 0); m.rotation.y = (1 - i) * .3; group.add(m); meshes.push(m); });
+    const clock = new THREE.Clock();
+    renderer.setAnimationLoop(() => {
+      if (!slides[0].classList.contains("active")) return;
+      const t = clock.getElapsedTime();
+      meshes.forEach((m, i) => m.position.y = (i === 1 ? 1.1 : 0) + (REDUCED ? 0 : Math.sin(t * .8 + i * 1.7) * .14));
+      group.rotation.y = REDUCED ? 0 : Math.sin(t * .25) * .12;
+      const k = REDUCED ? .5 : (t * .15) % 1; dot.position.copy(curve.getPoint(k));
+      const c = new THREE.Color(css(k < .45 ? "--accent" : k < .62 ? "--draft" : "--ok")); dot.material.color.copy(c); glow.material.color.copy(c);
+      renderer.render(scene, camera);
+    });
+  });
+});
+
+const start = parseInt((location.hash.match(/^#s(\d+)$/) || [])[1] || "1", 10) - 1;
+show(isNaN(start) ? 0 : start);
+</script>
+</body>
+</html>
