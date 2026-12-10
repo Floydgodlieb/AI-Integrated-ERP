@@ -159,9 +159,9 @@ ol.tight, ul.tight { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; fo
 </section>
 
 <!-- 5 · FEEDBACK -->
-<section class="slide" data-notes="4:30–5:15 · Anastasia. 10% of the score. Feedback from our principal Witek on Monday 16 November: what he asked, what we changed, the proof. If this morning's review added points, mention them in one sentence. Also say what we could NOT finish and why: the programme explicitly asks for that.">
+<section class="slide" data-notes="4:30–5:15 · Anastasia. 10% of the score. Feedback from Monday 7 December: what was asked, what we changed, the proof. Earlier feedback (16 Nov) we already acted on: build in phases with a test gate before every push, and documentation readable for people (the HTML PRD, blueprint and build plan). If this morning's review added points, mention them in one sentence. Also say what we could NOT finish and why: the programme explicitly asks for that.">
   <span class="kicker">04 · Feedback</span>
-  <h2>What our principal asked on 16 November, and what we changed</h2>
+  <h2>What our principal asked on Monday, and what we changed</h2>
   <div class="imp" id="improvements"></div>
   <p class="small muted">Not finished today, and why: <span data-m="notFinished"></span></p>
 </section>
@@ -233,10 +233,10 @@ ol.tight, ul.tight { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; fo
     <p><b>What if the AI is wrong?</b>The card shows exactly what will be saved, with ERP prices. You reject it and nothing is created. Unclear names are asked, never guessed.</p>
     <p><b>Why not just use Odoo's own AI?</b>We need it local (data stays in-house), with approval and an audit log for every action, and a design that works with any ERP back end.</p>
     <p><b>Why your own program instead of Odoo?</b><span class="fill">team: one sentence</span></p>
-    <p><b>What does it cost to run?</b>One PC with a gaming-class GPU (we use an RTX 3070 Ti); llama3.1 is free and needs about 5.3 GB of graphics memory. No cloud or per-use fees.</p>
-    <p><b>Privacy and GDPR?</b>The model runs locally; the demo uses made-up data. Before real customer data: log-in, roles and retention rules.</p>
+    <p><b>What does it cost to run?</b>One PC with a gaming-class GPU (we use an RTX 3070 Ti); llama3.1 is free and needs about 5.3 GB of graphics memory, so there are no cloud or per-use fees. This is a proof of concept: servers, backups and security hardening are decisions for a company that adopts it.</p>
+    <p><b>Privacy and GDPR?</b>We mapped what data the ERP uses and where it goes: everything stays on the machine, the AI included. The demo uses made-up data. Before real customer data: a local vault, backups, log-in, roles and retention rules.</p>
     <p><b>Is MCP built?</b>Not yet. It's designed: other AI assistants get the same checks, and approval stays with a person, never as a tool the AI can call.</p>
-    <p><b>How would a company start?</b>One workflow (sales orders), one team, drafts only, then measure the time saved against manual entry.</p>
+    <p><b>How would a company start?</b>One workflow (sales orders), one team, drafts only, then measure the time saved against manual entry. We are contacting coffee shops and chocolate producers around Nijmegen for a first demo.</p>
   </div>
 </section>
 
@@ -266,18 +266,18 @@ const PITCH = {
     transactions: null,       // how many sales were timed
     correct: null,            // real-model sample: sentences handled correctly
     total: null,              // real-model sample: sentences tried
-    notFinished: null,        // e.g. "MCP: needs the shared service first"
+    notFinished: "A demo with a company: emails sent, no replies yet",   // add more if needed
   },
-  improvements: [             // feedback from Witek, Monday 16 November: what he asked, what changed, the proof
-    { asked: "Build in phases, and only push when the tests pass",
-      changed: "A build plan where every phase ends with a test gate",
-      evidence: "7 of 18 phases done; tests grew from 40 to 64, none failed" },
-    { asked: "Make the documentation readable for people, not only for AI",
-      changed: "PRD, blueprint and build plan as visual web pages, plain language first",
-      evidence: "PRD.html, BLUEPRINT.html, BUILD-PLAN.html, and this deck" },
-    { asked: "Test with entrepreneurs now, not when it is finished",
-      changed: "Entrepreneur demos added to the plan (three scenarios)",
-      evidence: null },           // fill in: who did you show it to, and what did they say?
+  improvements: [             // feedback from the meeting of Monday 7 December: what was asked, what changed, the proof
+    { asked: "Test it with real businesses",
+      changed: "Chose a B2B target: coffee shops and chocolate producers around Nijmegen; forum research (Tweakers, Reddit, X) as backup",
+      evidence: "Emails sent; goal: one online demo before the Christmas break" },
+    { asked: "Show what data the ERP uses and where it goes",
+      changed: "A data overview; everything runs locally, the AI (Ollama) included",
+      evidence: "No data leaves the machine; a local vault is the next step" },
+    { asked: "Show that it works: a proof of concept, not a finished product",
+      changed: "Fixing the bugs found in testing; servers, backups and hardening come later",
+      evidence: null },           // fill in: which bugs were fixed
   ],
 };
 // =====================================================================
